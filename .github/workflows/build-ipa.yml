@@ -1,0 +1,81 @@
+name: Build iOS IPA (UNO Việt Nam)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web bundle & sync Capacitor iOS
+        run: |
+          npm run build
+          npx cap sync ios
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          xcodebuild -resolvePackageDependencies \
+            -project ios/App/App.xcodeproj \
+            -scheme App
+
+      - name: Build unsigned iOS Release app
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package UNOViet-unsigned.ipa
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP_PATH"
+          rm -rf Payload UNOViet-unsigned.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/UNOVietNam.app
+          zip -r -y -9 UNOViet-unsigned.ipa Payload
+          ls -lh UNOViet-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UNOViet-unsigned-ipa
+          path: UNOViet-unsigned.ipa
+          retention-days: 30
+
+      - name: Publish GitHub Release with IPA
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="ipa-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" UNOViet-unsigned.ipa --clobber
+          else
+            gh release create "$TAG" UNOViet-unsigned.ipa \
+              --title "UNO Việt Nam — iOS IPA (Unsigned)" \
+              --notes "Game bài UNO Tiếng Việt (chọn 2, 3 hoặc 4 Bot, luật cộng dồn +2/+4 và luật 7-0). Cài đặt qua TrollStore, Sideloadly, AltStore, SideStore hoặc ESign."
+          fi

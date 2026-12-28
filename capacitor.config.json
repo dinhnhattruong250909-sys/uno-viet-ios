@@ -1,0 +1,11 @@
+{
+  "appId": "com.unoviet.cardgame",
+  "appName": "UNO Việt Nam",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#07211a",
+    "allowsLinkPreview": false,
+    "scrollEnabled": false
+  }
+}

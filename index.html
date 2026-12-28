@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+  />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="UNO Việt Nam - Game bài UNO tiếng Việt chơi với 2, 3 hoặc 4 Bot thông minh, hỗ trợ luật cộng dồn +2/+4 và luật 7-0." />
+  <title>UNO VIỆT NAM — Chơi Cùng Bot</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b3328'/%3E%3Crect x='14' y='12' width='22' height='32' rx='4' fill='%23e53935' stroke='%23fff' stroke-width='2.5' transform='rotate(-14 25 28)'/%3E%3Crect x='28' y='18' width='22' height='32' rx='4' fill='%23f4b41a' stroke='%23fff' stroke-width='2.5' transform='rotate(12 39 34)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Intro Splash Welcome Animation -->
+    <div id="intro-splash" class="intro-splash">
+      <div class="intro-content">
+        <div class="intro-fan">
+          <div class="fan-card c-red"><span>+4</span></div>
+          <div class="fan-card c-yellow"><span>⇄</span></div>
+          <div class="fan-card c-blue"><span>⊘</span></div>
+          <div class="fan-card c-green"><span>+2</span></div>
+        </div>
+        <div class="intro-eyebrow">PHIÊN BẢN TIẾNG VIỆT · 108 LÁ CHUẨN</div>
+        <h2 class="intro-title">UNO <span>VIỆT NAM</span></h2>
+        <div class="intro-progress"><div class="intro-progress-fill"></div></div>
+        <div class="intro-skip">Chạm bất kỳ để vào sảnh</div>
+      </div>
+    </div>
+
+    <!-- Lobby Screen -->
+    <div id="screen-lobby" class="screen lobby-screen">
+      <div class="lobby-card">
+        <header class="lobby-header">
+          <div>
+            <span class="lobby-eyebrow">SÒNG BÀI THẺ MÀU · CHƠI OFFLINE</span>
+            <h1>UNO <span class="gold">VIỆT NAM</span></h1>
+          </div>
+          <div class="lobby-stats">
+            <div class="stat-pill">
+              <span class="st-label">THẮNG</span>
+              <span class="st-val" id="stat-wins">0</span>
+            </div>
+            <div class="stat-pill">
+              <span class="st-label">CHUỖI</span>
+              <span class="st-val" id="stat-streak">0</span>
+            </div>
+            <button id="btn-rules-lobby" class="icon-btn" type="button" title="Luật chơi UNO" aria-label="Luật chơi">?</button>
+          </div>
+        </header>
+
+        <div class="lobby-grid">
+          <!-- Bot Count Selector (2 - 3 - 4 Bot) -->
+          <section class="cfg-block">
+            <div class="cfg-label">CHỌN SỐ BOT TRONG BÀN</div>
+            <div class="choice-row three" id="bot-count-choices">
+              <button class="choice-btn" data-bots="2" type="button">
+                <strong>2 Bot</strong>
+                <span>Bàn 3 người</span>
+              </button>
+              <button class="choice-btn active" data-bots="3" type="button">
+                <strong>3 Bot</strong>
+                <span>Bàn 4 người</span>
+              </button>
+              <button class="choice-btn" data-bots="4" type="button">
+                <strong>4 Bot</strong>
+                <span>Bàn 5 người</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- Bot Difficulty -->
+          <section class="cfg-block">
+            <div class="cfg-label">ĐỘ KHÓ CỦA BOT</div>
+            <div class="choice-row three" id="diff-choices">
+              <button class="choice-btn" data-diff="easy" type="button">
+                <strong>Dễ</strong>
+                <span>Thư giãn</span>
+              </button>
+              <button class="choice-btn active" data-diff="normal" type="button">
+                <strong>Thường</strong>
+                <span>Cân bằng</span>
+              </button>
+              <button class="choice-btn" data-diff="hard" type="button">
+                <strong>Cao Thủ</strong>
+                <span>Cực gắt</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- House Rules -->
+          <section class="cfg-block">
+            <div class="cfg-label">LUẬT CHƠI MỞ RỘNG</div>
+            <div class="toggle-list">
+              <label class="rule-toggle">
+                <div>
+                  <strong>Cộng dồn +2 / +4</strong>
+                  <span>Chặn +2 bằng +2/+4 để dồn phạt người sau</span>
+                </div>
+                <input type="checkbox" id="opt-stacking" checked />
+              </label>
+              <label class="rule-toggle">
+                <div>
+                  <strong>Luật 7-0 Đổi &amp; Xoay Bài</strong>
+                  <span>Đánh 7 đổi tay bài, đánh 0 xoay vòng cả bàn</span>
+                </div>
+                <input type="checkbox" id="opt-sevenzero" />
+              </label>
+            </div>
+          </section>
+
+          <!-- Match Mode -->
+          <section class="cfg-block">
+            <div class="cfg-label">THỂ THỨC THI ĐẤU</div>
+            <div class="choice-row two" id="mode-choices">
+              <button class="choice-btn active" data-target="0" type="button">
+                <strong>Ván Nhanh</strong>
+                <span>Ai hết bài trước thắng</span>
+              </button>
+              <button class="choice-btn" data-target="500" type="button">
+                <strong>Đấu 500 Điểm</strong>
+                <span>Tính điểm qua nhiều ván</span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <footer class="lobby-footer">
+          <div class="lobby-preview-bots" id="lobby-bots-preview"></div>
+          <button id="btn-start-game" class="btn-primary" type="button">BẮT ĐẦU CHIA BÀI</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Main Game Table Screen -->
+    <div id="screen-table" class="screen table-screen hidden">
+      <!-- Top Bar -->
+      <div class="table-topbar">
+        <div class="topbar-left">
+          <button id="btn-back-lobby" class="icon-btn" type="button" title="Về sảnh" aria-label="Về sảnh">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <div class="match-info-pill">
+            <span id="hud-mode-badge">VÁN 1 · 3 BOT</span>
+            <span class="dot"></span>
+            <span id="hud-direction-label">Thuận chiều ↻</span>
+          </div>
+        </div>
+
+        <div class="topbar-center">
+          <div id="turn-banner" class="turn-banner">LƯỢT CỦA BẠN</div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btn-rules-game" class="icon-btn" type="button" title="Luật chơi">?</button>
+          <button id="btn-mute" class="icon-btn" type="button" title="Âm thanh">
+            <svg id="icon-snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="icon-snd-off" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bot Seats Container (adapts automatically for 2, 3, or 4 Bots!) -->
+      <div id="bot-seats" class="bot-seats bots-3"></div>
+
+      <!-- Table Center: Direction Ring + Draw Deck + Discard Pile -->
+      <div class="table-center">
+        <div id="direction-ring" class="direction-ring color-red cw">
+          <svg viewBox="0 0 320 320" class="dir-svg">
+            <circle cx="160" cy="160" r="144" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="20 14" opacity="0.5"/>
+            <polygon points="160,8 172,22 148,22" fill="currentColor" transform="rotate(90 160 160)"/>
+            <polygon points="160,8 172,22 148,22" fill="currentColor" transform="rotate(270 160 160)"/>
+          </svg>
+        </div>
+
+        <div class="piles-row">
+          <!-- Draw Deck -->
+          <button id="draw-pile-btn" class="pile-slot draw-pile" type="button" aria-label="Rút bài">
+            <div class="deck-stack">
+              <div class="deck-shadow s1"></div>
+              <div class="deck-shadow s2"></div>
+              <div id="draw-pile-card" class="deck-top"></div>
+            </div>
+            <span class="pile-badge" id="draw-count-badge">80 lá</span>
+            <span class="draw-action-hint hidden" id="draw-hint">RÚT BÀI</span>
+          </button>
+
+          <!-- Discard Pile -->
+          <div class="pile-slot discard-pile">
+            <div id="discard-stack" class="discard-stack"></div>
+          </div>
+        </div>
+
+        <!-- Active Color & Stack Indicator -->
+        <div class="center-status">
+          <div id="active-color-pill" class="active-color-pill color-red">
+            <span class="color-swatch"></span>
+            <span id="active-color-text">MÀU ĐỎ</span>
+          </div>
+          <div id="stack-alert-pill" class="stack-alert-pill hidden">
+            ĐANG DỒN: <strong id="stack-amount">+2</strong> LÁ!
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Big Action Callout (e.g., UNO!! / ĐỔI CHIỀU / +4!!) -->
+      <div id="table-callout" class="table-callout hidden"></div>
+
+      <!-- Flying Card Animation Layer -->
+      <div id="fx-layer" class="fx-layer"></div>
+
+      <!-- Bottom Human Hand Area + Floating Action Buttons -->
+      <div class="human-area">
+        <div class="human-controls-bar">
+          <div class="human-meta">
+            <span class="human-name">BẠN</span>
+            <span class="human-count" id="human-card-count">7 lá</span>
+            <span class="human-score hidden" id="human-score-pill">0 điểm</span>
+          </div>
+          <div class="human-btns">
+            <button id="btn-sort-hand" class="tool-btn" type="button">Xếp bài</button>
+            <button id="btn-pass-turn" class="tool-btn pass-btn hidden" type="button">Bỏ lượt</button>
+            <button id="btn-catch-uno" class="tool-btn catch-btn hidden" type="button">BẮT BÀI!</button>
+            <button id="btn-call-uno" class="uno-shout-btn" type="button" disabled>UNO!</button>
+          </div>
+        </div>
+        <div id="human-hand" class="human-hand"></div>
+      </div>
+    </div>
+
+    <!-- Wild Color Picker Modal -->
+    <div id="modal-wild" class="modal-backdrop hidden">
+      <div class="modal-box wild-modal">
+        <div class="modal-kicker">LÁ ĐỔI MÀU</div>
+        <h3>CHỌN MÀU TIẾP THEO</h3>
+        <div class="wild-wheel">
+          <button class="wild-pick color-red" data-color="red" type="button"><span>ĐỎ</span></button>
+          <button class="wild-pick color-yellow" data-color="yellow" type="button"><span>VÀNG</span></button>
+          <button class="wild-pick color-blue" data-color="blue" type="button"><span>XANH DƯƠNG</span></button>
+          <button class="wild-pick color-green" data-color="green" type="button"><span>XANH LÁ</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Swap-7 Target Picker Modal -->
+    <div id="modal-swap7" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <div class="modal-kicker">LUẬT SỐ 7</div>
+        <h3>CHỌN NGƯỜI ĐỂ ĐỔI BÀI</h3>
+        <div id="swap7-targets" class="swap-targets"></div>
+      </div>
+    </div>
+
+    <!-- Round / Match End Modal -->
+    <div id="modal-gameover" class="modal-backdrop hidden">
+      <div class="modal-box gameover-modal">
+        <div class="modal-kicker" id="go-kicker">KẾT THÚC VÁN</div>
+        <h3 id="go-title">BẠN ĐÃ CHIẾN THẮNG!</h3>
+        <p class="go-sub" id="go-subtitle">Bạn đánh hết bài đầu tiên!</p>
+        <div id="go-scoreboard" class="scoreboard"></div>
+        <div class="modal-actions">
+          <button id="btn-next-round" class="btn-primary" type="button">CHƠI VÁN MỚI</button>
+          <button id="btn-go-lobby" class="btn-secondary" type="button">VỀ SẢNH</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vietnamese Rules Reference Modal -->
+    <div id="modal-rules" class="modal-backdrop hidden">
+      <div class="modal-box rules-modal">
+        <div class="modal-kicker">HƯỚNG DẪN NHANH</div>
+        <h3>LUẬT CHƠI UNO TIẾNG VIỆT</h3>
+        <ul class="rules-list">
+          <li><strong>Cách đánh:</strong> Đánh lá <em>cùng màu</em>, <em>cùng số/ký hiệu</em> với lá trên cùng, hoặc lá <em>Đổi Màu</em>. Nếu không có lá hợp lệ, chạm xấp bài rút để rút 1 lá.</li>
+          <li><strong>⊘ Cấm Lượt:</strong> Người tiếp theo bị mất lượt.</li>
+          <li><strong>⇄ Đổi Chiều:</strong> Đảo ngược chiều đánh của bàn.</li>
+          <li><strong>+2 / Đổi Màu +4:</strong> Bắt người tiếp theo rút 2 hoặc 4 lá. Khi bật <em>Cộng dồn</em>, người sau có thể đánh đè +2/+4 để cộng dồn hình phạt!</li>
+          <li><strong>Hô UNO! &amp; Bắt Bài:</strong> Khi còn 2 lá (trước khi đánh) hoặc vừa còn 1 lá, hãy bấm nút <strong>UNO!</strong> để tránh bị Bot bắt bài phạt +2 lá. Nếu thấy Bot quên hô UNO, bấm <strong>BẮT BÀI!</strong> để phạt Bot!</li>
+          <li><strong>Luật 7-0 (tùy chọn):</strong> Đánh lá <strong>7</strong> để đổi toàn bộ bài với 1 đối thủ; đánh lá <strong>0</strong> để xoay vòng bài cả bàn theo chiều đánh.</li>
+        </ul>
+        <button id="btn-close-rules" class="btn-primary small" type="button">ĐÃ HIỂU</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

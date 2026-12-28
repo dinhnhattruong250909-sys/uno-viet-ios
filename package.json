@@ -1,0 +1,23 @@
+{
+  "name": "uno-viet",
+  "version": "1.0.0",
+  "description": "UNO Việt Nam - Game bài UNO tiếng Việt chơi với 2-3-4 Bot (Web + iOS Capacitor)",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "cap:sync": "npm run build && npx cap sync ios"
+  },
+  "keywords": [],
+  "type": "module",
+  "dependencies": {
+    "@capacitor/core": "^9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/ios": "^9.2.1",
+    "vite": "^8.4.6"
+  },
+  "private": true
+}
