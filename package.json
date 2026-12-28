@@ -12,11 +12,11 @@
   "keywords": [],
   "type": "module",
   "dependencies": {
-    "@capacitor/core": "^9.2.1"
+    "@capacitor/core": "^8.7.2"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.7.2",
-    "@capacitor/ios": "^9.2.1",
+    "@capacitor/ios": "^8.7.2",
     "vite": "^8.4.6"
   },
   "private": true
